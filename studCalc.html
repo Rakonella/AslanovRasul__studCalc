@@ -1,0 +1,712 @@
+    <!DOCTYPE html>
+    <html lang="ru">
+    <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GPA Calculator — 5 subjects</title>
+    <style>
+        :root{
+        --bg1: #0f1724;
+        --card: rgba(255,255,255,0.06);
+        --accent: #ffd166;
+        --muted: #9aa6bd;
+        --good: #8ee4af;
+        --bad: #ff8b94;
+        --glass: rgba(255,255,255,0.04);
+        }
+
+        *{box-sizing:border-box}
+        body{
+        margin:0;
+        min-height:100vh;
+        font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+        background: linear-gradient(180deg, #071029 0%, #102337 60%);
+        color: #e6eef8;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:32px;
+        }
+
+        .app {
+        width: 980px;
+        max-width: calc(100% - 40px);
+        background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        border-radius: 14px;
+        padding: 22px;
+        box-shadow: 0 8px 40px rgba(2,6,23,0.6);
+        border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        header{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:16px;
+        margin-bottom:16px;
+        }
+
+        h1{
+        font-size:20px;
+        margin:0;
+        color:var(--accent);
+        display:flex;
+        gap:12px;
+        align-items:center;
+        }
+        p.lead{
+        margin:0;
+        color:var(--muted);
+        font-size:13px;
+        }
+
+        .grid {
+        display:grid;
+        grid-template-columns: 1fr 1fr;
+        gap:18px;
+        margin-top:14px;
+        }
+
+        .card{
+        background: var(--card);
+        padding:14px;
+        border-radius:10px;
+        border:1px solid rgba(255,255,255,0.03);
+        }
+
+        .subjects-table {
+        width:100%;
+        border-collapse:collapse;
+        }
+
+        .subjects-table thead th{
+        text-align:left;
+        font-size:12px;
+        color:var(--muted);
+        padding:8px 10px;
+        border-bottom:1px dashed rgba(255,255,255,0.03);
+        }
+
+        .subjects-table tbody td{
+        padding:10px;
+        vertical-align:middle;
+        }
+
+        select, input[type="number"]{
+        width:100%;
+        padding:8px 10px;
+        border-radius:8px;
+        border:1px solid rgba(255,255,255,0.06);
+        background: var(--glass);
+        color: #f1f7ff;
+        outline:none;
+        font-size:14px;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+        }
+
+        .controls {
+        display:flex;
+        flex-wrap:wrap;
+        gap:10px;
+        margin-top:12px;
+        }
+
+        button {
+        cursor:pointer;
+        padding:10px 14px;
+        border-radius:10px;
+        border:none;
+        font-weight:600;
+        color:#0b1320;
+        background:var(--accent);
+        transition:transform .12s ease, box-shadow .12s ease;
+        }
+        button.secondary {
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid rgba(255,209,102,0.12);
+        }
+        button:active{ transform:translateY(1px); }
+
+        .result-area{
+        margin-top:16px;
+        display:flex;
+        gap:12px;
+        align-items:flex-start;
+        }
+
+        .results {
+        flex:1;
+        background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        padding:12px;
+        border-radius:8px;
+        border:1px solid rgba(255,255,255,0.03);
+        }
+
+        .results h3 {
+        margin:0 0 8px 0;
+        font-size:14px;
+        color:var(--accent);
+        }
+
+        .results table{
+        width:100%;
+        border-collapse:collapse;
+        font-size:13px;
+        }
+        .results th, .results td{
+        text-align:left;
+        padding:8px 6px;
+        border-bottom:1px dashed rgba(255,255,255,0.03);
+        }
+
+        .grade-badge {
+        display:inline-block;
+        padding:6px 8px;
+        border-radius:8px;
+        font-weight:700;
+        min-width:48px;
+        text-align:center;
+        color:#05241a;
+        }
+
+        .gA{ background:#9ae6b4; } /* A */
+        .gB{ background:#b7e0ff; } /* B */
+        .gC{ background:#ffefa6; } /* C */
+        .gD{ background:#ffd6a5; } /* D */
+        .gE{ background:#ff9b9b; } /* E */
+
+        .summary {
+        width:260px;
+        min-width:200px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+        padding:12px;
+        border-radius:8px;
+        border:1px solid rgba(255,255,255,0.03);
+        text-align:center;
+        }
+        .summary h4{ margin:8px 0; color:var(--muted); font-size:13px; }
+        .big-number{
+        font-size:28px;
+        color:var(--accent);
+        font-weight:800;
+        margin:6px 0;
+        }
+        .muted{ color:var(--muted); font-size:13px; }
+
+        .error {
+        margin-top:10px;
+        color:var(--bad);
+        font-weight:600;
+        font-size:13px;
+        }
+
+        @media (max-width:920px){
+        .grid { grid-template-columns: 1fr; }
+        .summary { width:100%; }
+        }
+
+        /* ====== PDF Лист стили ====== */
+        #pdfReportWrapper {
+        position: fixed;
+        left: -99999px; /* прячем от экрана */
+        top: 0;
+        background: #ffffff;
+        color: #000000;
+        font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+        width: 800px; /* A4 по ширине в пикселях ~794 @96dpi, чуть больше ок */
+        padding: 24px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        }
+
+        #pdfReportWrapper h2{
+        margin:0 0 4px 0;
+        font-size:18px;
+        color:#000;
+        font-weight:700;
+        }
+        #pdfReportWrapper .smallmuted{
+        font-size:12px;
+        color:#555;
+        margin-bottom:16px;
+        }
+
+        #pdfReportWrapper table{
+        width:100%;
+        border-collapse:collapse;
+        font-size:13px;
+        }
+        #pdfReportWrapper th{
+        background:#f5f5f5;
+        text-align:left;
+        border:1px solid #ccc;
+        padding:6px 8px;
+        }
+        #pdfReportWrapper td{
+        border:1px solid #ccc;
+        padding:6px 8px;
+        }
+
+        #pdfSummaryBox{
+        margin-top:20px;
+        border:1px solid #ccc;
+        border-radius:6px;
+        padding:12px;
+        font-size:14px;
+        }
+
+        #pdfSummaryBox div.label{
+        color:#555;
+        font-size:12px;
+        margin-top:8px;
+        text-transform:uppercase;
+        font-weight:600;
+        }
+        #pdfSummaryBox div.value{
+        font-size:20px;
+        font-weight:700;
+        color:#000;
+        }
+    </style>
+    </head>
+    <body>
+    <div class="app" role="application" aria-label="GPA calculator for five subjects">
+        <header>
+        <div>
+            <h1>🎓 GPA Calculator — 5 предметов</h1>
+            <p class="lead">Выберите предметы, введите Entry и Exam баллы (0–50). Нажмите «Посчитать» для результатов.</p>
+        </div>
+        <div>
+            <small class="muted">Максимум за предмет: Entry 50 + Exam 50 = 100</small>
+        </div>
+        </header>
+
+        <div class="grid">
+        <div class="card">
+            <table class="subjects-table" aria-describedby="table-desc">
+            <thead>
+                <tr>
+                <th style="width:36%;">Предмет</th>
+                <th style="width:32%;">Entry (0-50)</th>
+                <th style="width:32%;">Exam (0-50)</th>
+                </tr>
+            </thead>
+            <tbody id="subjectsBody">
+                <!-- Rows будут вставлены скриптом -->
+            </tbody>
+            </table>
+
+            <div class="controls" style="margin-top:12px;">
+            <button id="calcBtn">Посчитать</button>
+            <button id="resetBtn" class="secondary">Сброс</button>
+            <button id="pdfBtn" class="secondary">Скачать PDF</button>
+            </div>
+
+            <div id="formError" class="error" role="alert" aria-live="polite"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="results card" id="resultsCard">
+            <h3>Результаты по предметам</h3>
+            <table id="resultsTable" aria-live="polite">
+                <thead>
+                <tr>
+                    <th>Предмет</th>
+                    <th>Final</th>
+                    <th>Average</th>
+                    <th>Grade</th>
+                </tr>
+                </thead>
+                <tbody id="resultsBody">
+                <!-- Результаты -->
+                </tbody>
+            </table>
+            </div>
+
+            <div class="summary card" aria-live="polite">
+            <h4>Итоги (5 предметов)</h4>
+            <div class="big-number" id="overallFinal">—</div>
+            <div class="muted">Средний итоговый балл (Final avg)</div>
+            <hr style="border:none;height:1px;background:rgba(255,255,255,0.03);margin:10px 0">
+            <div class="muted">Средний балл по предмету (Average avg)</div>
+            <div class="big-number" id="overallAverage">—</div>
+            <div style="margin-top:10px;">
+                <small class="muted">Общее среднее по всем 5 предметам</small>
+            </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- Скрытый блок для PDF -->
+    <div id="pdfReportWrapper" aria-hidden="true">
+        <h2>Отчёт об успеваемости студента</h2>
+        <div class="smallmuted" id="pdfMeta">
+        <!-- сюда положим дату и, при желании, ФИО -->
+        </div>
+
+        <table id="pdfTable">
+        <thead>
+            <tr>
+            <th>Предмет</th>
+            <th>Entry</th>
+            <th>Exam</th>
+            <th>Final</th>
+            <th>Average</th>
+            <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody id="pdfTbody">
+            <!-- генерируется скриптом -->
+        </tbody>
+        </table>
+
+        <div id="pdfSummaryBox">
+        <div class="label">Средний итоговый балл (Final avg)</div>
+        <div class="value" id="pdfOverallFinal">—</div>
+
+        <div class="label">Средний балл по предмету (Average avg)</div>
+        <div class="value" id="pdfOverallAverage">—</div>
+        </div>
+    </div>
+
+    <!-- html2canvas и jsPDF из CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+    <script>
+        // Список предметов (на русском)
+        const SUBJECTS = [
+        "Операционные системы",
+        "Безопасность сетей",
+        "Дискретная математика",
+        "Обезвреживание вредоносных программ",
+        "Социальная инженерия"
+        ];
+
+        // Создаём 5 строк с селектом и инпутами
+        const tbody = document.getElementById('subjectsBody');
+        for (let i = 0; i < 5; i++) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>
+            <select data-row="${i}" class="subject-select" aria-label="Выбор предмета ${i+1}">
+                <option value="">-- выбрать предмет --</option>
+                ${SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('')}
+            </select>
+            </td>
+            <td><input type="number" min="0" max="50" step="1" class="entry-input" data-row="${i}" aria-label="Entry балл ${i+1}" placeholder="0"></td>
+            <td><input type="number" min="0" max="50" step="1" class="exam-input" data-row="${i}" aria-label="Exam балл ${i+1}" placeholder="0"></td>
+        `;
+        tbody.appendChild(tr);
+        }
+
+        // Получаем элементы
+        const selects = Array.from(document.querySelectorAll('.subject-select'));
+        const entryInputs = Array.from(document.querySelectorAll('.entry-input'));
+        const examInputs = Array.from(document.querySelectorAll('.exam-input'));
+        const calcBtn = document.getElementById('calcBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const pdfBtn   = document.getElementById('pdfBtn');
+
+        const formError = document.getElementById('formError');
+        const resultsBody = document.getElementById('resultsBody');
+        const overallFinalEl = document.getElementById('overallFinal');
+        const overallAverageEl = document.getElementById('overallAverage');
+
+        // PDF DOM refs
+        const pdfTbody = document.getElementById('pdfTbody');
+        const pdfOverallFinal = document.getElementById('pdfOverallFinal');
+        const pdfOverallAverage = document.getElementById('pdfOverallAverage');
+        const pdfMeta = document.getElementById('pdfMeta');
+        const pdfWrapper = document.getElementById('pdfReportWrapper');
+
+        // При изменении селектов — обновляем disabled для опций, чтобы не выбрать предмет дважды
+        selects.forEach(sel => sel.addEventListener('change', updateSelectOptions));
+
+        function updateSelectOptions() {
+        const chosen = selects.map(s => s.value).filter(v => v);
+        selects.forEach(sel => {
+            const options = Array.from(sel.options);
+            options.forEach(opt => {
+            if (!opt.value) return;
+            const usedByOthers = chosen.includes(opt.value) && sel.value !== opt.value;
+            opt.disabled = usedByOthers;
+            opt.title = usedByOthers ? "Уже выбран в другом поле" : "";
+            });
+        });
+        }
+
+        function collectAndValidateRows() {
+        const rows = [];
+        for (let i = 0; i < 5; i++) {
+            const subject = selects[i].value.trim();
+            const entry = entryInputs[i].value.trim() === "" ? NaN : Number(entryInputs[i].value);
+            const exam = examInputs[i].value.trim() === "" ? NaN : Number(examInputs[i].value);
+            rows.push({ subject, entry, exam, index: i+1 });
+        }
+
+        // Валидация предметов
+        const missingSubject = rows.find(r => !r.subject);
+        if (missingSubject) {
+            return { error: "Пожалуйста, выберите все 5 предметов (без пропусков)." };
+        }
+
+        const subjectsList = rows.map(r => r.subject);
+        const duplicates = subjectsList.filter((v,i,a) => a.indexOf(v) !== i);
+        if (duplicates.length > 0) {
+            return { error: "Один и тот же предмет нельзя выбрать более одного раза." };
+        }
+
+        // Валидация баллов
+        for (const r of rows) {
+            if (Number.isNaN(r.entry) || Number.isNaN(r.exam)) {
+            return { error: "Пожалуйста, введите числовые значения Entry и Exam для всех предметов." };
+            }
+            if (!Number.isInteger(r.entry) || !Number.isInteger(r.exam)) {
+            return { error: "Баллы должны быть целыми числами (0–50)." };
+            }
+            if (r.entry < 0 || r.entry > 50 || r.exam < 0 || r.exam > 50) {
+            return { error: "Баллы должны быть в диапазоне 0–50." };
+            }
+        }
+
+        return { rows };
+        }
+
+        function computeResults(rows) {
+        const results = rows.map(r => {
+            const finalPoint = r.entry + r.exam;
+            const averagePoint = finalPoint / 2;
+            const grade = getGrade(finalPoint);
+            return { ...r, finalPoint, averagePoint, grade };
+        });
+
+        const totalFinal = results.reduce((s,r) => s + r.finalPoint, 0);
+        const avgFinal = totalFinal / results.length;
+        const avgOfAverages = results.reduce((s,r) => s + r.averagePoint, 0) / results.length;
+
+        return {
+            results,
+            avgFinal,
+            avgOfAverages
+        };
+        }
+
+        function renderResultsToScreen(calcData) {
+        // очищаем визуальные результаты
+        resultsBody.innerHTML = "";
+
+        for (const res of calcData.results) {
+            const tr = document.createElement('tr');
+            const gradeClass = gradeClassByLetter(res.grade);
+            tr.innerHTML = `
+            <td style="width:48%">${escapeHtml(res.subject)}</td>
+            <td style="width:18%">${res.finalPoint}</td>
+            <td style="width:18%">${res.averagePoint.toFixed(2)}</td>
+            <td style="width:16%"><span class="grade-badge ${gradeClass}">${res.grade}</span></td>
+            `;
+            resultsBody.appendChild(tr);
+        }
+
+        overallFinalEl.textContent = calcData.avgFinal.toFixed(2);
+        overallAverageEl.textContent = calcData.avgOfAverages.toFixed(2);
+        }
+
+        function fillPdfReport(calcData, sourceRows) {
+        // Шапка мета-инфо (дата, можно дописать имя студента вручную в будущем)
+        const now = new Date();
+        const dateStr = now.toLocaleString("ru-RU", {
+            year: "numeric", month: "2-digit", day: "2-digit",
+            hour: "2-digit", minute: "2-digit"
+        });
+        pdfMeta.textContent = "Дата генерации: " + dateStr;
+
+        // Таблица в PDF
+        pdfTbody.innerHTML = "";
+        calcData.results.forEach((r, idx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+            <td>${escapeHtml(r.subject)}</td>
+            <td>${sourceRows[idx].entry}</td>
+            <td>${sourceRows[idx].exam}</td>
+            <td>${r.finalPoint}</td>
+            <td>${r.averagePoint.toFixed(2)}</td>
+            <td>${r.grade}</td>
+            `;
+            pdfTbody.appendChild(tr);
+        });
+
+        pdfOverallFinal.textContent = calcData.avgFinal.toFixed(2);
+        pdfOverallAverage.textContent = calcData.avgOfAverages.toFixed(2);
+        }
+
+        // Основная кнопка "Посчитать"
+        calcBtn.addEventListener('click', () => {
+        formError.textContent = "";
+        resultsBody.innerHTML = "";
+        overallFinalEl.textContent = "—";
+        overallAverageEl.textContent = "—";
+
+        const { rows, error } = collectAndValidateRows();
+        if (error) {
+            formError.textContent = error;
+            return;
+        }
+
+        const calcData = computeResults(rows);
+        renderResultsToScreen(calcData);
+        });
+
+        // Сброс
+        resetBtn.addEventListener('click', () => {
+        selects.forEach(s => s.value = "");
+        entryInputs.forEach(i => i.value = "");
+        examInputs.forEach(i => i.value = "");
+        formError.textContent = "";
+        resultsBody.innerHTML = "";
+        overallFinalEl.textContent = "—";
+        overallAverageEl.textContent = "—";
+        updateSelectOptions();
+        });
+
+        // Генерация PDF
+        pdfBtn.addEventListener('click', async () => {
+        formError.textContent = "";
+
+        // 1. Собрать и проверить данные
+        const { rows, error } = collectAndValidateRows();
+        if (error) {
+            formError.textContent = error;
+            return;
+        }
+
+        // 2. Посчитать результаты
+        const calcData = computeResults(rows);
+
+        // 3. Заполнить скрытый pdf-блок 
+        fillPdfReport(calcData, rows);  
+
+        // 4. Сделать скрин скрытого блока и превратить в PDF
+        //    Используем html2canvas -> затем jsPDF
+        try {
+            const canvas = await html2canvas(pdfWrapper, {
+            backgroundColor: "#ffffff",
+            scale: 2 // выше качество
+            });
+
+            const imgData = canvas.toDataURL("image/png");
+
+            // jsPDF v2 в UMD виде
+            const { jsPDF } = window.jspdf;
+            // создаём А4 портрет, мм
+            const pdf = new jsPDF({
+            orientation: "p",
+            unit: "mm",
+            format: "a4"
+            });
+
+            // размеры PDF-страницы
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+
+            // размеры картинки
+            const imgWidthPx = canvas.width;
+            const imgHeightPx = canvas.height;
+
+            // хотим вписать картинку по ширине страницы
+            // конвертируем пиксели в мм:
+            // коэффициент = pageWidth / imgWidthPx
+            const ratio = pageWidth / imgWidthPx;
+            const imgHeightMm = imgHeightPx * ratio;
+
+            let yPos = 0;
+            // Если контент длиннее одной страницы — разобьём
+            if (imgHeightMm <= pageHeight) {
+            // всё помещается на одну страницу
+            pdf.addImage(imgData, "PNG", 0, yPos, pageWidth, imgHeightMm);
+            } else {
+            // многостраничный вариант:
+            let remainingHeightMm = imgHeightMm;
+            let canvasPosY = 0;
+
+            // Создадим временный canvas для кусков
+            const pageCanvas = document.createElement("canvas");
+            const pageCtx = pageCanvas.getContext("2d");
+
+            const pageHeightPx = pageHeight / ratio; // сколько пикселей помещается на страницу
+            pageCanvas.width = imgWidthPx;
+            pageCanvas.height = pageHeightPx;
+
+            while (remainingHeightMm > 0) {
+                // Обрезаем часть большого canvas
+                pageCtx.clearRect(0, 0, pageCanvas.width, pageCanvas.height);
+                pageCtx.drawImage(
+                canvas,
+                0,
+                canvasPosY,
+                imgWidthPx,
+                pageHeightPx,
+                0,
+                0,
+                imgWidthPx,
+                pageHeightPx
+                );
+
+                const pageData = pageCanvas.toDataURL("image/png");
+                pdf.addImage(pageData, "PNG", 0, 0, pageWidth, pageHeight);
+
+                remainingHeightMm -= pageHeight;
+                canvasPosY += pageHeightPx;
+
+                if (remainingHeightMm > 0) {
+                pdf.addPage();
+                }
+            }
+            }
+
+            pdf.save("GPA_Result.pdf");
+        } catch (err) {
+            console.error(err);
+            formError.textContent = "Не удалось сгенерировать PDF.";
+        }
+        });
+
+        // Оценки по итоговому баллу
+        function getGrade(finalPoint) {
+        if (finalPoint >= 90) return 'A';
+        else if (finalPoint >= 80) return 'B';
+        else if (finalPoint >= 70) return 'C';
+        else if (finalPoint >= 60) return 'D';
+        else return 'E';
+        }
+
+        function gradeClassByLetter(letter) {
+        if (letter === 'A') return 'gA';
+        if (letter === 'B') return 'gB';
+        if (letter === 'C') return 'gC';
+        if (letter === 'D') return 'gD';
+        return 'gE';
+        }
+
+        // Простая защита от XSS — экранируем выводимые названия
+        function escapeHtml(text) {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+        }
+
+        // Инициализация
+        updateSelectOptions();
+    </script>
+    </body>
+    </html>
